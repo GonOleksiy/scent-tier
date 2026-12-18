@@ -89,12 +89,12 @@
     <div class="winner" id="winner"></div>
     <div id="rlist"></div>
     <div class="bar">
-      <button class="primary" id="save">Зберегти результат 💾</button>
+      <button class="primary" id="save">Надіслати мені 💌</button>
       <button class="ghost" id="copy">Скопіювати</button>
       <button class="ghost" id="again">Переробити</button>
     </div>
     <textarea id="fallback" class="hidden" rows="8" style="width:100%;margin-top:12px;font:14px system-ui;padding:10px;border-radius:10px;border:1px solid var(--line)"></textarea>
-    <p class="count" style="margin-top:10px">Натисни «Зберегти» — результат прилетить мені, і порівняємо смаки 😌</p>
+    <p class="count" style="margin-top:10px">Натисни «Надіслати мені» і обери наш чат. Або просто скинь скрін 📸 Порівняємо смаки 😌</p>
   </section>
 </main>
 <div class="toast" id="toast"></div>
@@ -241,20 +241,14 @@ document.getElementById("copy").onclick = async () => {
   catch(e){ const ta=document.getElementById("fallback"); ta.value=txt; ta.classList.remove("hidden"); ta.select(); toast("Виділи і скопіюй текст нижче"); }
 };
 
-const INBOX = "https://formsubmit.co/ajax/559e431aa227a52e9ef5da2eeccbbda5";
-document.getElementById("save").onclick = async e => {
-  const b = e.currentTarget;
-  b.disabled = true; b.textContent = "Зберігаю…";
-  try{
-    const r = await fetch(INBOX, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body: JSON.stringify({_subject:"🕯️ Тір-лист запахів", _template:"box", _captcha:"false", "Результат": resultText()})});
-    const j = await r.json().catch(()=>({}));
-    if(!r.ok || String(j.success)!=="true") throw new Error(j.message||r.status);
-    b.textContent = "Збережено ✓"; toast("Збережено! Дякую 💌");
-  }catch(err){
-    b.disabled = false; b.textContent = "Спробувати ще раз";
-    toast("Не вийшло — перевір інтернет або скопіюй текст");
+document.getElementById("save").onclick = async () => {
+  const txt = resultText();
+  if(navigator.share){
+    try{ await navigator.share({text: txt}); return; }
+    catch(e){ if(e.name==="AbortError") return; }
   }
+  try{ await navigator.clipboard.writeText(txt); toast("Скопійовано — встав у наш чат 💌"); }
+  catch(e){ const ta=document.getElementById("fallback"); ta.value=txt; ta.classList.remove("hidden"); ta.select(); toast("Скопіюй текст нижче"); }
 };
 
 load(); render();
